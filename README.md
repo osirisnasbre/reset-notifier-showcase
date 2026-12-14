@@ -17,6 +17,7 @@ I wanted to answer a practical question during a work session. If I put a task a
 <details>
 <summary><strong>Contents</strong></summary>
 
+1. [Technical stack](#technical-stack)
 1. [A reset that arrives late](#a-reset-that-arrives-late)
 1. [From a local reading to a shared channel](#from-a-local-reading-to-a-shared-channel)
 1. [Two different jobs for Discord messages](#two-different-jobs-for-discord-messages)
@@ -26,6 +27,15 @@ I wanted to answer a practical question during a work session. If I put a task a
 1. [Operational limits](#operational-limits)
 
 </details>
+
+## Technical stack
+
+| Technology | Role in this project |
+| --- | --- |
+| JavaScript and Node.js | Reporters collect readings. The hub receives them over HTTP, compares them with earlier observations and decides when to notify the user. |
+| Discord API | The messaging layer sends notifications and edits existing status messages so a routine refresh can update the same display. |
+| PowerShell and VBScript | Windows startup scripts launch the reporter in the background. Linux installations use systemd services and timers. |
+| Node.js and Python 3 tests | The Node.js test runner checks the provider list. A separate Python test checks how notices appear in the list. |
 
 ## A reset that arrives late
 
