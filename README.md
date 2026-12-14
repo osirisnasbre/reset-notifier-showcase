@@ -2,20 +2,21 @@
 
 # Reset Notifier
 
-**Technology** · JavaScript, Node.js and Discord
+A Node.js service that sends Discord alerts when a usage quota runs out and when it becomes available again. A local status command can check the current reading without sending it to the hub.
 
-## Overview
+## One notification per transition
 
-Reset Notifier sends a Discord message when a usage quota runs out and another when it becomes available again. Someone who reaches a limit can switch tasks and wait for the second message instead of repeatedly checking a dashboard. A local status view also lets them check availability on demand.
+```mermaid
+stateDiagram-v2
+    Available --> Exhausted: Send limit alert
+    Exhausted --> Exhausted: Repeated reading, stay silent
+    Exhausted --> Available: Send recovery alert
+```
 
-## Design challenge
+Local collectors report readings to a central hub. The hub tracks usage windows separately, so repeated checks of the same exhausted window do not flood the channel.
 
-Several readings in a row can describe the same exhausted quota. Sending a message for every reading would quickly bury the useful update. The project tracks each usage window so it can recognize a change in availability. Integration tests use a simulated Discord destination to check delivery.
+## Testing delivery
 
-## Why there is no download
+The integration tests use a local server and a simulated Discord webhook. They exercise the notification flow without sending messages to a real channel.
 
-A working installation depends on private account readings and a designated Discord destination. This portfolio entry describes the notification behavior without bundling those connections.
-
----
-
-**Project showcase** · This repository contains only the project description. The source and release files are private.
+**Runtime** · Node.js 22 or newer, JavaScript and Discord webhooks. The test suite also uses Python 3.
