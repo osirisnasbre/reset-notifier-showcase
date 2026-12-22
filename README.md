@@ -47,10 +47,12 @@ Suppose the computer wakes up at 15:08 and still reports full usage. That readin
 
 ```mermaid
 stateDiagram-v2
+    accTitle: From an exhausted quota to confirmed recovery
+    accDescr: The estimated reset changes what the list shows. A report with fresh capacity confirms recovery, even before the estimate.
     Available --> Exhausted: Limit reached
-    Exhausted --> Expected: Estimated time passes
-    Expected --> Available: Recovery observed
-    Exhausted --> Available: Early recovery observed
+    Exhausted --> Expected: Estimate passes
+    Expected --> Available: Capacity observed
+    Exhausted --> Available: Early recovery
 ```
 
 The opposite case matters just as much. If a fresh report shows recovery before the expected time, there is no reason to wait for the countdown. The transition can be confirmed immediately. The diagram shows the distinction between the state displayed to a person and the observation needed to trigger a message.
@@ -58,6 +60,25 @@ The opposite case matters just as much. If a fresh report shows recovery before 
 ## From a local reading to a shared channel
 
 A local collector obtains the current usage figures. A standalone status command gives someone a way to inspect those figures without sending a report. In monitoring mode, the collector sends a structured reading to a central Node.js service. This separates the work that depends on the local computer from the work of maintaining the Discord display.
+
+```mermaid
+sequenceDiagram
+    accTitle: What appears in Discord when a quota resets late
+    accDescr: The hub edits the list while the collector is offline. Only a fresh report showing available capacity triggers a recovery notice.
+    participant C as Collector
+    participant H as Hub
+    participant D as Discord
+    C->>H: 14:00 · Limit reached
+    H->>D: Edit list and send alert
+    C->>H: 14:05 · Still at limit
+    H->>D: Update list
+    Note over C,H: Collector goes offline
+    H->>D: 15:00 · Show expected reset
+    C->>H: 15:08 · Still at limit
+    H->>D: Update list
+    C->>H: 15:12 · Capacity available
+    H->>D: Edit list and confirm recovery
+```
 
 The hub organizes readings by person and usage window. Each window has its own percentage, duration and expected reset time. Two people can reach the same limit at different moments. A single person can also have several limits that renew on different schedules. Treating the entire account as a single percentage would lose those distinctions.
 
